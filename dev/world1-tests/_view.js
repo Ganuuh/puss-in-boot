@@ -1,0 +1,1 @@
+window.at=(x,y,o)=>{ scene=null; layer(); S=Object.assign({},FRESH,{decor:{box:1},intro:1,ch:99,hello:1,day1:1,g1st:1,grown:1,clapst:1,seen:127,fh:1,th:1,hp:90,food:80},o||{}); S.px=x; S.py=y; World.ride=0; go(World); World.p.dir=1; };

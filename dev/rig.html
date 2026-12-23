@@ -1,0 +1,6 @@
+<!doctype html><body style="margin:0;background:#b9b4dc"><canvas id=c></canvas><script src="js/cats.js"></script><script>
+const q=new URLSearchParams(location.search).get('m'),C=document.getElementById('c'),W=1000,H=q?760:900;C.width=W*2;C.height=H*2;C.style.width=W+'px';const c=C.getContext('2d');c.scale(2,2);
+if(q==='har'){[0,.46,.62,1.3,1.8,2.85,3.6,.38].forEach((t,i)=>drawCat(c,'har',130+(i%4)*245,350+(i/4|0)*370,1.45,{pose:harDance(t),t}))}
+else if(q==='g'){[0,.135,.27,.4,.54,.67,.81,.95].forEach((t,i)=>drawCat(c,'guuba',130+(i%4)*245,330+(i/4|0)*370,1.7,{pose:guubaDance(t),t}))}
+else{Object.keys(CATS).forEach((n,i)=>drawCat(c,n,110+(i%5)*195,280+(i/5|0)*290,1.1,{t:i}));drawCat(c,'hero',500,870,1.1,{boss:1,pose:{mouth:'smirk',lid:.35,brow:.3}});drawCat(c,'hero',300,870,1.1,{back:1});}
+</script>

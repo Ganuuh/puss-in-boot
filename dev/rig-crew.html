@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0;background:#c9cfee"><canvas id=k width=1400 height=940></canvas><canvas id=cv hidden></canvas><script src=js/art.js></script><script src=js/sprites.js></script><script src=js/cats.js></script><script src=js/crew.js></script><script>
+const c=k.getContext('2d'),N=['har','guuba','tough','gang1','thin','gang2','white','gang3'];
+function R(){ if(!heroReady)return setTimeout(R,50); try{ const t0=performance.now(); N.forEach(n=>kit(n)); window.ms=performance.now()-t0;
+N.forEach((n,i)=>upright(c,n,90+i*172,250,1.05,{t:i,pose:{lx:-44,ly:-86,lex:-46,ley:-66,rx:44,ry:-60,mouth:['grin','smile','angry','angry','smirk','smirk','flat','open'][i],brow:[0,0,.6,.6,.5,0,.6,.5][i],lid:.2}}));
+[HAR_WIDE,HAR_CLAP,HAR_HUSH,HAR_BOW,HAR_WAFT].forEach((p,i)=>upright(c,'har',110+i*190,500,1,{pose:p,t:i})); [.0,.13,.27].forEach((t,i)=>upright(c,'guuba',1010+i*150,500,1.1,{pose:guubaDance(t+.13),t}));
+['har','guuba','tough','thin','white'].forEach((n,i)=>onFour(c,n,110+i*190,720,.95,{m:i,t:i,pose:i>1?{mouth:'angry',brow:.7,lid:.3}:{mouth:'smile'}})); [['tough','hit'],['thin','duck']].forEach(([n,a],i)=>onFour(c,n,1060+i*210,720,.95,{act:a}));
+[['tough','duck'],['thin','hit'],['white','hit'],['white','sleep'],['tough','sleep'],['thin','sleep']].forEach(([n,a],i)=>onFour(c,n,110+i*220,925,.95,{act:a})); }catch(e){document.title='ERR '+e.message+e.stack} window.ok=1}R()</script>

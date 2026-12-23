@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0;background:#dfe5fb"><canvas id=k width=1200 height=900></canvas><script src=../gutalt-muur/js/art.js></script><script src=../gutalt-muur/js/sprites.js></script><script>
+const c=k.getContext('2d');function R(){ if(!heroReady)return setTimeout(R,50); c.clearRect(0,0,1200,900);
+for(let i=0;i<8;i++)drawHero(c,150+(i%4)*290,220+(i>>2)*215,1,{act:'walk',m:i/8*Math.PI*2,t:i*.3});
+for(let i=0;i<4;i++)drawHero(c,150+i*230,680,1.05,{act:'walk',boss:1,m:i/4*Math.PI*2,t:i*.3});
+drawHero(c,1090,680,1,{act:'fight',t:1}); ['sit','hit','duck','sleep'].forEach((a,i)=>drawHero(c,130+i*230,890,.8,{act:a,t:1})); window.ok=1}R()</script>

@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#b9a7a0"><canvas id=q></canvas><script src="js/art.js"></script><script src="js/sprites.js"></script><script src="js/cats.js"></script><script src="js/crew.js"></script><script src="js/dance.js"></script>
+<script>
+const q=document.getElementById('q'); let DN=()=>{};
+function load(){ return new Promise(r=>{ const s=document.createElement('script'); s.src='js/dance.js?'+Date.now(); s.onload=r; s.onerror=r; document.head.append(s); }); }
+function frames(ts,fn,cols,cw,ch,s){ q.width=cols*cw;q.height=Math.ceil(ts.length/cols)*ch; q.style.width='100vw'; const c=q.getContext('2d'); c.fillStyle='#d9c4bd';c.fillRect(0,0,q.width,q.height); ts.forEach((t,i)=>{ const x=(i%cols)*cw,y=(i/cols|0)*ch; c.save(); c.beginPath();c.rect(x,y,cw,ch);c.clip(); fn(c,x+cw/2,y+ch-24,s,t); c.restore(); c.fillStyle='#000';c.font='bold 16px sans-serif';c.fillText(t.toFixed(2),x+5,y+18); }); return [q.width,q.height]; }
+const seq=(a,d,n)=>Array.from({length:n},(_,i)=>a+i*d);
+</script>

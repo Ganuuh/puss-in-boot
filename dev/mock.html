@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><script>
+// Test-only stand-in for the Usions SDK. Not part of the uploaded game.
+const DB=JSON.parse(sessionStorage.db||'{}'); window.LOG=[]; const put=()=>sessionStorage.db=JSON.stringify(DB);
+window.Usion={init(cb){setTimeout(()=>cb({userId:'u1',userName:'Bat',language:new URLSearchParams(location.search).get('l')||'mn'}),+new URLSearchParams(location.search).get('late')||50)},getLanguage:()=>new URLSearchParams(location.search).get('l')||'mn',getLaunchParams:()=>({mode:'single',path:new URLSearchParams(location.search).get('p')}),onHostNavigate(){},
+storage:{async get(k){return DB[k]||null},async set(k,v){DB[k]=JSON.parse(JSON.stringify(v));put();LOG.push('save')}},
+leaderboard:{async submit(n){LOG.push('lb'+n);DB.best=n;put();return{success:true,best:n}},async friends(){return[{user_id:'a',name:'Сараа',rank:1,score:9},{user_id:'u1',name:'Bat',rank:2,score:DB.best||1,is_me:true}]},async top(){return[]}},
+user:{openProfile(i){LOG.push('profile'+i)}},commerce:{getState(){return{ready:true,owned:DB.own||[],catalog:{products:[{id:'sofa_rug',price:1500},{id:'disco',price:2500},{id:'royal',price:3500}]}}},async purchase(i){DB.own=[...(DB.own||[]),i];put();return{purchase:1,owned:true}}},
+async shareFile(u,o){LOG.push('share '+o.mimeType+' '+(u.length>>10)+'KB');return{success:true}},async shareLink(p){LOG.push('link '+p);return{success:true}},canShareToFeed:()=>true,async shareToFeed(k,o){LOG.push('feed '+(o.image.length>>10)+'KB');return{success:true}},canShareToUsionsStory:()=>true,async shareToUsionsStory(o){LOG.push('story '+(o.image.length>>10)+'KB');return{success:true}}};
+fetch('index.html').then(r=>r.text()).then(h=>{document.open();document.write(h);document.close();});
+</script>
