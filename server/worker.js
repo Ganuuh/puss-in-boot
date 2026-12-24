@@ -1,7 +1,7 @@
 // Small payment server for "Хулгайч муураас Гуталт муур" (Cloudflare Worker, module syntax).
-// It confirms credit payments for items that get used up: the Life Spell, the Golden Fish, the hot meal, the milk tea and the winter pack.
+// It confirms credit payments for items that get used up: the Life Spell, the Golden Fish, the hot meal, the milk tea, one rescue, the Life Thread and the packs.
 // It needs no password or token. Set one plain variable: SERVICE_ID = the Usion service id of the game.
-const PRICE = { spell: 300, gold: 200, meal: 100, tea: 100, pack: 600 }; // must match ITEM in world1/js/shop.js
+const PRICE = { spell: 300, gold: 200, meal: 100, tea: 100, pack: 600, save: 100, knot: 150, starter: 300, nine: 900, hero: 2000 }; // must match ITEM in world1/js/shop.js
 const API = 'https://mobile.mongolai.mn/wallet/receipt/';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const reply = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });

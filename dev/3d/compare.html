@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Original art and 3D models</title>
+<style>
+body{margin:0;background:#dfe5fb;color:#231a3d;font:16px/1.4 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 20px}
+h1{font-size:18px;margin:0}nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:inherit;padding:8px 14px;min-height:40px;border:2px solid #231a3d;border-radius:10px;background:#fff;color:inherit;cursor:pointer}
+nav button[aria-pressed=true]{background:#ffc93c}
+nav button:focus-visible,a:focus-visible{outline:3px solid #6a45c4;outline-offset:2px}
+a{color:#4b2ca0}#show{display:block;margin:0 auto;max-width:100%;max-height:calc(100vh - 170px)}
+</style>
+<body><header><h1>Original and 3D</h1><nav id="views"></nav><a href="../../world1/">Play the game</a></header><canvas id="show" width="1500" height="900"></canvas><script>
+// Dev only. Loads the game code without main.js, so no scene runs and no save is read or written.
+fetch('../../world1/index.html').then(r=>r.text()).then(async h=>{
+  const doc=new DOMParser().parseFromString(h,'text/html');
+  const stash=document.createElement('div');stash.hidden=true;
+  for(const n of [...doc.body.children])if(n.tagName!=='SCRIPT')stash.append(document.importNode(n,true));
+  document.body.append(stash);
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.append(s);});
+  for(const s of doc.querySelectorAll('script[src]')){
+    const src=s.getAttribute('src');
+    if(src.includes('main.js'))continue;
+    if(src.includes('miniatures.js'))window.PAINTED={drawCat,drawCat4,drawWash,gran,mouse,camel,horse,toad,bankhar,crow,snail,heron,hood,person,car,firstBoot};
+    await load('../../world1/'+src.split('?')[0]+'?'+Date.now());
+  }
+  Save.now=()=>{};
+  load('compare.js?'+Date.now());
+});
+</script></body></html>

@@ -43,7 +43,11 @@ const Ground={q:0,t:new Map(),n:0,
     if(near(2850,480,560))cells((x,y,R)=>{ const X=x+R()*CE,Y=y+R()*CE; if(R()<.4&&distAt(X,Y)===3&&roadGap(X,Y)>14)shoeBit(g,R()*3|0,X,Y,(R()-.5)*3,.5+R()*.3,['#a85a42','#4f7da6','#5a8a62','#a88a4a'][R()*4|0]); });
     return k; },
   draw(c,x0,y0,vw,vh){ if(!this.lo)this.init(); const q=Math.min(2,Math.max(1,Math.round(clamp(Math.min(W/600,H/1040),.5,1.5)*DPR*10)/10)); if(q!==this.q){ this.q=q; this.t.clear(); } this.n++; let made=0; const a0=Math.floor(x0/TILE),b0=Math.floor(y0/TILE),a9=Math.floor((x0+vw)/TILE),b9=Math.floor((y0+vh)/TILE); const get=(i,j,must)=>{ const k=i+','+j; let o=this.t.get(k); if(!o){ if(!must&&made)return null; made++; o={c:this.paint(i,j)}; this.t.set(k,o); } o.n=this.n; return o; };
-    for(let i=a0;i<=a9;i++)for(let j=b0;j<=b9;j++)c.drawImage(get(i,j,1).c,i*TILE,j*TILE,TILE+.6,TILE+.6); for(let i=a0-1;i<=a9+1&&!made;i++)for(let j=b0-1;j<=b9+1&&!made;j++)get(i,j); const max=(a9-a0+3)*(b9-b0+3)+4; if(this.t.size>max){ const l=[...this.t].sort((a,b)=>a[1].n-b[1].n); while(this.t.size>max)this.t.delete(l.shift()[0]); } },
+    const projected=window.meshGame?.ground(c,x0,y0,vw,vh,tile=>{
+      for(let i=a0;i<=a9;i++)for(let j=b0;j<=b9;j++)
+        tile('town'+i+','+j,get(i,j,1).c,i*TILE,j*TILE,TILE+.6,TILE+.6);
+    });
+    if(!projected)for(let i=a0;i<=a9;i++)for(let j=b0;j<=b9;j++)c.drawImage(get(i,j,1).c,i*TILE,j*TILE,TILE+.6,TILE+.6); for(let i=a0-1;i<=a9+1&&!made;i++)for(let j=b0-1;j<=b9+1&&!made;j++)get(i,j); const max=(a9-a0+3)*(b9-b0+3)+4; if(this.t.size>max){ const l=[...this.t].sort((a,b)=>a[1].n-b[1].n); while(this.t.size>max)this.t.delete(l.shift()[0]); } },
   // the lake is frozen: cracks and a slow shine
   water(c,T,vis){ c.lineCap='round'; for(let i=0;i<40;i++){ const x=1580+(i*397)%1780,y=2440+(i*173)%600; if(!vis(x,y,70,60)||!inLake(x-46,y)||!inLake(x+50,y)||!inLake(x,y+26))continue; if(i%3){ c.strokeStyle='#ffffff'; c.globalAlpha=.8; c.lineWidth=3; c.beginPath(); c.moveTo(x-38,y+6); c.lineTo(x-12,y-7); c.lineTo(x+8,y+4); c.lineTo(x+42,y-8); c.moveTo(x-12,y-7); c.lineTo(x-4,y-26); c.moveTo(x+8,y+4); c.lineTo(x+16,y+20); c.stroke(); } const a=Math.max(0,Math.sin(T*.9+i*1.7)); c.globalAlpha=.55*a; brush(c,x-30,y+14,60,-.25,4,'#ffffff'); } c.globalAlpha=1; }
 };

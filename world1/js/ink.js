@@ -1,7 +1,8 @@
 // ---------- the cat's drawing style for the whole town: brush ink, fur-like spiky edges, hard warm shadows ----------
 const seeded=s=>()=>{ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296; };
 const tone=(h,k)=>'rgb('+mixc(hex(h),k<0?[52,8,40]:[255,240,178],Math.abs(k)).map(v=>v|0).join()+')'; // darker goes warm purple, lighter goes cream
-const SPR={}, SNOWY=[[/^tree/,17],[/^deco[123]/,8],[/^chest0/,8],[/^lamp$/,5],[/^lantern/,5],[/^mukh/,9],[/^fount/,8],[/^barrel/,0],[/^dock/,0]]; function spr(key,w,h,fn){ if(SPR[key])return SPR[key]; const k=sprite(w,h,fn),z=SNOWY.find(q=>q[0].test(key)); return SPR[key]=z&&z[1]?snowOn(k,z[1],key.length+w):k; }
+const SPR={}, SNOWY=[[/^tree/,17],[/^deco[123]/,8],[/^chest0/,8],[/^lamp$/,5],[/^lantern/,5],[/^mukh/,9],[/^fount/,8],[/^barrel/,0],[/^dock/,0]]; function spr(key,w,h,fn){ if(SPR[key])return SPR[key]; const k=sprite(w,h,fn),z=SNOWY.find(q=>q[0].test(key)); const art=z&&z[1]?snowOn(k,z[1],key.length+w):k;
+  return SPR[key]=!/^lawn/.test(key)&&window.meshGame?.relief(art)||art; }
 // A line of fur spikes from a to b. The spikes point to the right-hand side on screen when going down the left, i.e. (-dy,dx).
 function jag(g,x0,y0,x1,y1,n,len,R){ const dx=(x1-x0)/n,dy=(y1-y0)/n,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L; for(let i=0;i<n;i++){ const a=x0+dx*i,b=y0+dy*i,k=len*(.45+R()*.85),q=.2+R()*.3; g.quadraticCurveTo(a+dx*q*.5+nx*k*.35,b+dy*q*.5+ny*k*.35,a+dx*q+nx*k,b+dy*q+ny*k); g.quadraticCurveTo(a+dx*(q+.25)+nx*k*.22,b+dy*(q+.25)+ny*k*.22,a+dx,b+dy); } }
 function ink(g,P,w=6){ g.save(); g.strokeStyle=INK; g.lineJoin=g.lineCap='round'; g.lineWidth=w; g.stroke(P); g.translate(w*.2,w*.26); g.lineWidth=w*.7; g.stroke(P); g.restore(); }

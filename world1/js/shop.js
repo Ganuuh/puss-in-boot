@@ -1,35 +1,58 @@
 // ---------- things to sell: the Life Spell, one golden fish, and Салхи the horse ----------
 // Every item can be earned or tried without paying. Prices here must match server/worker.js.
-const ITEM={meal:{credits:100,fish:30},tea:{credits:100,fish:25},pack:{credits:600},spell:{credits:300,fish:60},gold:{credits:200,fish:40},horse:{credits:3000}};
+const ITEM={meal:{credits:100,fish:30},tea:{credits:100,fish:25},pack:{credits:600},save:{credits:100,fish:30},knot:{credits:150,fish:45},starter:{credits:300},nine:{credits:900},hero:{credits:2000},spell:{credits:300,fish:60},gold:{credits:200,fish:40},horse:{credits:3000}};
 // Address of the small server that confirms used-up items (see server/README.md). Empty = those credit buttons stay closed.
 const PAY={url:''};
 // On our own test link there is no wallet, so buying is free there and clearly marked as a test.
 const TEST=()=>!HOST&&/^(localhost|127\.0\.0\.1|.*\.ngrok-free\.dev|.*\.ngrok-free\.app)$/.test(location.hostname);
-const itemIcon={meal:'🥟',tea:'🍵',pack:'🎁',spell:'🔮',gold:'🐠',horse:'🐎'};
-const itemName=id=>({meal:'Халуун бууз',tea:'Сүүтэй цай',pack:'Өвлийн багц',spell:t('Амь оруулах шид','Life Spell'),gold:t('Алтан загас','Golden Fish'),horse:t('Салхи морь','Salkhi the horse')})[id];
-function grant(id){ if(id==='horse'){ S.owned=Object.assign({},S.owned,{horse:1}); } else if(id==='pack'){ S.meal+=3; S.tea+=3; S.spell++; } else S[id]++; Snd.win(); hud(); sideHud(); Save.now(1); toast(itemIcon[id]+' '+itemName(id)+' +1'); }
+// What is inside each pack.
+const PACK={starter:{spell:2,knot:1,meal:2,tea:1},pack:{meal:3,tea:3,spell:1},nine:{knot:5,spell:2},hero:{spell:5,knot:5,meal:3,tea:3,gold:2}};
+const packText=id=>Object.entries(PACK[id]).map(([k,n])=>itemIcon[k]+' ×'+n).join(' · ')+'. '+t('Тусад нь ','Separately ')+Object.entries(PACK[id]).reduce((a,[k,n])=>a+ITEM[k].credits*n,0)+t(', багцаар ',', together ')+ITEM[id].credits+t(' кредит.',' credits.');
+// Worlds outside the town where the bag works. World 6 sells nothing, and nobody sells anything in a sad scene.
+const farWorld=()=>[Desert,Sea,Fire].includes(scene);
+const noSale=()=>inSteppe()||S.step===ST.G3||inSea()&&harHurt()||S.vol>=19&&S.vol<VOL_END;
+const canPay=()=>TEST()||!!(HOST&&PAY.url);
+const canRescue=()=>(scene===World||scene===Forest||scene===Steppe||farWorld())&&(S.spell>0||!noSale());
+const itemIcon={save:'❤️',knot:'🧶',starter:'🌟',nine:'🐱',hero:'👑',meal:'🥟',tea:'🍵',pack:'🎁',spell:'🔮',gold:'🐠',horse:'🐎'};
+const itemName=id=>({meal:'Халуун бууз',tea:'Сүүтэй цай',pack:t('Өвлийн багц','Winter pack'),save:t('Нэг удаа аврах','One rescue'),knot:t('Амийн утас','Life Thread'),starter:t('Анхны багц','Starter pack'),nine:t('Есөн амийн багц','Nine Lives pack'),hero:t('Баатрын багц','Hero pack'),spell:t('Амь оруулах шид','Life Spell'),gold:t('Алтан загас','Golden Fish'),horse:t('Салхи морь','Salkhi the horse')})[id];
+function grant(id){ if(id==='horse'){ S.owned=Object.assign({},S.owned,{horse:1}); } else if(PACK[id]){ for(const k in PACK[id])S[k]=(S[k]||0)+PACK[id][k]; if(id==='starter')S.starter=1; } else if(id==='save')S.spell++; else S[id]=(S[id]||0)+1; Snd.win(); hud(); sideHud(); Save.now(1); toast(itemIcon[id]+' '+itemName(id)+' +1'); }
 // Refills work anywhere, also out in the snow. A small button shows up on the street when food or energy runs low.
 function quickNeed(){ return S.food<30?'meal':S.en<30?'tea':null; }
 function refill(k){ if(!(S[k]>0))return; if(k==='meal'?S.food>95:S.en>95)return toast(k==='meal'?'Цадсан байна!':'Эрч хүч дүүрэн байна!'); S[k]--; S[k==='meal'?'food':'en']=100; S.warm=Math.min(100,S.warm+20); spark(); toast(k==='meal'?'🍖 100 · 🔥 +20':'⚡ 100 · 🔥 +20'); }
 $('quick').onclick=()=>{ Snd.unlock(); Snd.tap(); const k=quickNeed(); if(scene!==World||!k)return; S[k]>0?refill(k):shopSheet(()=>layer()); };
 function shopSheet(back){ back=back||(()=>scene===Home?Home.ui():layer()); const again=()=>shopSheet(back), s=sheet('🎒 '+t('Цүнх ба дэлгүүр','Bag and shop'),back),l=el('div','scroll'); s.classList.add('tall','shop');
-  const row=(ic,name,sub,b)=>{ const r=el('div','item'),d=el('div','',name),q=el('div','buy'); d.append(el('small','',sub)); q.append(...b.filter(Boolean)); r.append(el('span','ic',ic),d,q); l.append(r); };
+  const row=(ic,name,sub,b)=>{ const r=el('div','item'),d=el('div','',name),q=el('div','buy'); d.append(el('small','',sub)); q.append(...b.filter(Boolean)); r.append(el('span','ic',ic),d,q); l.append(r); return r; };
   const fish=id=>btn(ITEM[id].fish+' 🐟','',()=>{ if(S.fish<ITEM[id].fish)return toast(t('Загас хүрэхгүй байна','Not enough fish')); S.fish-=ITEM[id].fish; grant(id); again(); });
   const cred=id=>{ const p=id==='horse'?(Shop.prices||{}).horse:HOST&&PAY.url?ITEM[id].credits:0, b=btn(TEST()?t('Туршилт: үнэгүй','Test: free'):p?p+' '+t('кредит','credits'):t('Удахгүй','Soon'),'alt',async()=>{ if(TEST()){ grant(id); return again(); } b.disabled=true; id==='horse'?await Shop.buy('horse',()=>{}):await Shop.use(id); if(s.isConnected)again(); }); b.disabled=!TEST()&&!p; return b; };
   row('🥟',itemName('meal')+' ×'+S.meal,'Хоол 🍖 100 болно, 🔥 +20. Гадаа ч идэж болно.',[S.meal>0&&S.food<96&&btn('Идэх','go',()=>{ refill('meal'); again(); }),fish('meal'),cred('meal')]);
   row('🍵',itemName('tea')+' ×'+S.tea,'Эрч хүч ⚡ 100 болно, 🔥 +20. Унтах шаардлагагүй.',[S.tea>0&&S.en<96&&btn('Уух','go',()=>{ refill('tea'); again(); }),fish('tea'),cred('tea')]);
-  row('🎁',itemName('pack'),'🥟 ×3 · 🍵 ×3 · 🔮 ×1. Тусад нь авбал 900, багцаар 600 кредит.',[cred('pack')]);
+  if(!S.starter){ const first=row('🌟',itemName('starter'),packText('starter')+' '+t('Ганц удаа авна.','You can buy it once.'),[cred('starter')]); first.classList.add('vip'); l.prepend(first); }
+  row('🧶',itemName('knot')+' ×'+(S.knot||0),t('🐱 +1 амь. Одоо ','🐱 +1 life. You have ')+S.lives+t('/9 амьтай. Цатгалан, дулаан унтвал бас +1 амь нөхөгдөнө.','/9. Sleeping warm and full also gives +1.'),[S.knot>0&&S.lives<9&&btn(t('Хэрэглэх','Use'),'go',()=>{ S.knot--; S.lives++; spark(); again(); }),fish('knot'),cred('knot')]);
+  for(const id of ['pack','nine','hero'])row(itemIcon[id],itemName(id),packText(id),[cred(id)]);
   row('🔮',itemName('spell')+' ×'+S.spell,t('Бүх өвчин арилж, ❤️ 100 болно. Тулааны дундуур ч, ялагдсаны дараа ч болно.','All pain gone, ❤️ back to 100. Works in the middle of a fight, even after losing it.'),[S.spell>0&&S.hp<100&&btn(t('Хэрэглэх','Use'),'go',()=>{ S.spell--; S.hp=100; spark(); again(); }),fish('spell'),cred('spell')]);
-  row('🐠',itemName('gold')+' ×'+S.gold,t('Ганцхан загас. ❤️🍖⚡🔥💧 бүгд дүүрнэ.','Just one fish. It fills ❤️🍖⚡🔥💧 completely.'),[S.gold>0&&btn(t('Идэх','Eat'),'go',()=>{ S.gold--; for(const k of['hp','food','en','warm','cl'])S[k]=100; spark(); again(); }),fish('gold'),cred('gold')]);
-  row('🐎',itemName('horse'),S.owned.horse?t('Чинийх! Хотын зураг дээр дарж хаашаа ч шууд давхина. Дараагийн ертөнцүүдэд ч чамтай хамт.','Yours! Tap the city map to gallop anywhere. He follows you to the next worlds too.'):t('Хоёр дахин хурдан, зураг дээр дарж шууд давхина, нохой хүрэхгүй. Үүрд чинийх.','Twice as fast, tap the map to gallop anywhere, dogs cannot catch you. Yours forever.'),[S.owned.horse?btn(t('Унах','Ride'),'go',()=>{ if(scene!==World)go(World); layer(); setRide(1); }):cred('horse'),!S.owned.horse&&!S.trial&&btn(t('1 мин туршиж унах','Try for 1 min'),'',()=>{ S.trial=1; Save.now(1); if(scene!==World)go(World); layer(); World.trial=60; talk([['hero','Энэ морь ДӨРВӨН гуталтай. Надад нэг ч байхгүй.','This horse has FOUR shoes. I have none.',{mouth:'flat',lid:.4}],['hero','Амьдрал шударга бус. Гэхдээ хурдан байна!','Life is unfair. But FAST!',{mouth:'smirk'}]],()=>setRide(1)); })]);
+  const gold=row('🐠',itemName('gold')+' ×'+S.gold,t('Ганцхан загас. ❤️🍖⚡🔥💧 бүгд дүүрнэ.','Just one fish. It fills ❤️🍖⚡🔥💧 completely.'),[S.gold>0&&btn(t('Идэх','Eat'),'go',()=>{ S.gold--; for(const k of['hp','food','en','warm','cl'])S[k]=100; spark(); again(); }),fish('gold'),cred('gold')]);
+  row('🐎',itemName('horse'),S.owned.horse?t('Чинийх! Хотын зураг дээр дарж хаашаа ч шууд давхина. Дараагийн ертөнцүүдэд ч чамтай хамт.','Yours! Tap the city map to gallop anywhere. He follows you to the next worlds too.'):t('Хоёр дахин хурдан, зураг дээр дарж шууд давхина, нохой хүрэхгүй. Үүрд чинийх.','Twice as fast, tap the map to gallop anywhere, dogs cannot catch you. Yours forever.'),[S.owned.horse?!farWorld()&&btn(t('Унах','Ride'),'go',()=>{ if(scene!==World)go(World); layer(); setRide(1); }):cred('horse'),!S.owned.horse&&!S.trial&&!farWorld()&&btn(t('1 мин туршиж унах','Try for 1 min'),'',()=>{ S.trial=1; Save.now(1); if(scene!==World)go(World); layer(); World.trial=60; talk([['hero','Энэ морь ДӨРВӨН гуталтай. Надад нэг ч байхгүй.','This horse has FOUR shoes. I have none.',{mouth:'flat',lid:.4}],['hero','Амьдрал шударга бус. Гэхдээ хурдан байна!','Life is unfair. But FAST!',{mouth:'smirk'}]],()=>setRide(1)); })]);
+  if(lowBars().length){
+    gold.classList.add('rescue'); l.prepend(gold);
+    s.append(el('div','careInfo',t('0 хүрвэл нэг амь алдана. Алтан загас бүх үзүүлэлтийг дүүргэнэ.','At zero you lose a life. Golden Fish refills all meters.')+' '+lowBars().map(([key])=>careTips[key]).join(' ')));
+  }
   if(S.mshop)s.append(btn('🗡️ Сэлэм ба хантааз','',()=>gearSheet(again)),btn('🎀 Өхөөрдөм бараа','alt',()=>cuteSheet(again))); s.append(l); layer(s); }
 function spark(){ hud(); sideHud(); Save.now(1); [392,523,659,784,1047].forEach((f,i)=>Snd.tone(f,.35,'sine',.2,i*.09)); if(scene===World)for(let i=0;i<7;i++)setTimeout(()=>scene===World&&World.pop('✨',World.p.x+rnd(-50,50),World.p.y-rnd(20,90)),i*70); }
-$('bag').onclick=()=>{ Snd.unlock(); Snd.tap(); if(scene===World)shopSheet(()=>layer()); };
+$('bag').onclick=()=>{ Snd.unlock(); Snd.tap(); if(scene===World||farWorld()&&!noSale())shopSheet(()=>layer()); };
 $('ride').onclick=()=>{ Snd.unlock(); if(scene===World&&!World.busy)setRide(World.ride?0:1); };
 function setRide(v){ World.ride=v&&(S.owned.horse||World.trial>0)?1:0; $('ride').classList.toggle('on',!!World.ride); sideHud(); if(v){ [0,.13,.26,.5].forEach(a=>Snd.hit(.05,.3,a,300)); Snd.tone(700,.45,'sawtooth',.07,0,-260); } }
 function gallop(i){ const z=PLACE.find(q=>q[2]===i); if(!z||!S.owned.horse)return; layer(); fadeIn(); const p=World.p; p.x=z[0]; p.y=z[1]; World.tr=[]; World.fol=[]; S.clock+=.15; setRide(1); for(let k=0;k<8;k++)Snd.hit(.05,.32,k*.11,300); toast('🐎 '+t(...DIST[i])); Save.now(1); }
-// Out of health with a spell in the bag: ask before spending it.
-function faintAsk(){ const s=sheet(t('Ухаан алдах гэж байна…','You are about to faint…')); s.append(facePic('sad'),btn('🔮 '+t('Амь оруулах','Use a Life Spell')+' ('+S.spell+')','go',()=>{ S.spell--; S.hp=100; S.food=Math.max(S.food,35); S.warm=Math.max(S.warm,45); layer(); spark(); }),btn(t('Үгүй, нэг амиа өгье','No, lose one of my lives'),'alt',()=>{ layer(); faint(1); })); layer(s); }
+// Out of health: use a spell, buy one rescue, or lose a life. The free choice is always there.
+function revive(){ S.spell--; recoverVitals(); S.hp=100; S.food=Math.max(S.food,35); S.warm=Math.max(S.warm,45); if(inDesert())S.water=Math.max(S.water,50); layer(); spark(); }
+function faintAsk(){ const s=sheet(t('Ухаан алдах гэж байна…','You are about to faint…')),low=BARS.find(([k])=>S[k]<=1);
+  s.append(facePic('sad'),el('p','lead',(low?low[1]+' '+t(low[3],low[4])+t(' дууслаа. ',' ran out. '):'')+`🐱 ${S.lives}/9 `+t('амьтай байна.','lives left.')));
+  if(S.spell>0)s.append(btn('🔮 '+t('Амь оруулах','Use a Life Spell')+' ('+S.spell+')','go',revive));
+  else if(!noSale()){ const f=ITEM.save.fish,b=btn('❤️ '+t('Эндээ босох','Get up right here')+` · ${f} 🐟`,'go',()=>{ if(S.fish<f)return; S.fish-=f; S.spell++; revive(); }); b.disabled=S.fish<f; s.append(b);
+    if(canPay()){ const c=btn('❤️ '+t('Эндээ босох','Get up right here')+' · '+(TEST()?t('Туршилт: үнэгүй','Test: free'):ITEM.save.credits+' '+t('кредит','credits')),'',async()=>{ c.disabled=true; if(TEST())S.spell++; else await Shop.use('save'); if(!s.isConnected)return; if(S.spell>0)revive(); else c.disabled=false; }); s.append(c); } }
+  s.append(btn(t('Нэг амиа алдаад гэртээ сэрэх','Lose one life and wake up at home'),'alt',()=>{ layer(); faint(1); })); layer(s); }
+// Losing to the ruler of a world costs one of the nine lives. With none left, three are given back and the fish is gone.
+function lifeLost(s){ S.lives--; let msg=t('🐱 Нэг амиа алдлаа. Үлдсэн нь: ','🐱 You lost a life. Left: ')+S.lives+'/9'; if(S.lives<1){ msg=t(`🐱 Сүүлчийн амь минь! Юүдэнтэй танихгүй нэгэн ${S.fish} 🐟 аваад, гурван амь үлдээлээ.`,`🐱 My last life! A hooded stranger took ${S.fish} 🐟 and left you three lives.`); S.fish=0; S.lives=3; } hud(); Save.now(1);
+  const d=el('div','lifeLost'),p=el('p','lead',msg); d.append(p); if(S.knot>0){ const b=btn('🧶 '+t('Амиа нөхөх','Tie the life back')+' ('+S.knot+')','',()=>{ if(S.knot<1||S.lives>=9)return; S.knot--; S.lives++; p.textContent=`🐱 ${S.lives}/9`; b.remove(); spark(); }); d.append(b); } return d; }
 // ---------- paying with credits for items that get used up ----------
 // The wallet holds the credits; our server settles them; only then does the item arrive. A crash in between is finished on the next start.
 Shop.use=async function(id){ if(this.busy)return; this.busy=1; try{ if(S.pend){ await this.finish(); this.busy=0; return; } const key=`${id}-${Save.uid}-${S.pn}`, r=await Usion.wallet.requestPayment(ITEM[id].credits,itemName(id),{idempotencyKey:key}); if(r&&r.receiptToken){ S.pend={id,token:r.receiptToken}; Save.now(1); await this.finish(); } }catch(e){ toast(t('Худалдан авалт хийгдсэнгүй','Nothing was bought')); } this.busy=0; };

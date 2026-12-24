@@ -8,7 +8,7 @@ Usion keeps a payment on hold until a server confirms it. With no confirmation t
 4. Copy the Worker address into `world1/js/shop.js`: `const PAY={url:'https://your-worker.workers.dev'};` (no slash at the end).
 5. Upload the game again and buy one spell yourself as a real test.
 
-Items paid this way: `spell` 300, `gold` 200, `meal` (food refill) 100, `tea` (energy refill) 100, `pack` (3 meals, 3 teas, 1 spell) 600.
+Items paid this way: `spell` 300, `gold` 200, `meal` (food refill) 100, `tea` (energy refill) 100, `pack` (3 meals, 3 teas, 1 spell) 600, `save` (one rescue when about to faint) 100, `knot` (Life Thread, +1 life) 150, `starter` (2 spells, 1 thread, 2 meals, 1 tea; offered once) 300, `nine` (5 threads, 2 spells) 900, `hero` (5 spells, 5 threads, 3 meals, 3 teas, 2 golden fish) 2000.
 
 Prices are in two places and must be the same: `ITEM` in `world1/js/shop.js` and `PRICE` in `worker.js`.
 

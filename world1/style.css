@@ -69,3 +69,75 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .shop .item{flex-wrap:wrap}.shop .item .buy{flex:0 0 100%;flex-direction:row}.shop .item .buy .btn{flex:1;min-width:0}
 
 #quick{background:var(--gold,#ffc93c);color:var(--ink);font-weight:800;animation:qk 1.4s ease-in-out infinite}#quick[hidden]{display:none}@keyframes qk{50%{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){#quick{animation:none}}
+
+#jobs,#care{white-space:pre-line;text-align:left;line-height:1.35;max-width:min(62vw,310px);pointer-events:auto}
+#jobs{background:#fff4d5;border-left:6px solid #55c69d}
+#care,.item.rescue{background:linear-gradient(112deg,#ffcb58 25%,#fff4bd 48%,#ffcb58 70%);background-size:250% 100%;color:#281830;box-shadow:0 0 12px #ffc95299}
+@media(prefers-reduced-motion:no-preference){#care{animation:careGlow 3s ease-in-out infinite}}
+@keyframes careGlow{0%,30%{background-position:100% 0}85%,100%{background-position:0 0}}
+.item.rescue small{color:#503644}
+.careInfo{font-size:13px;line-height:1.4}
+.rec progress{width:54px;accent-color:#5fd6a4}
+.snapshot{display:block;max-width:100%;max-height:42vh;object-fit:contain;min-height:0;border-radius:14px}
+#tools{flex-wrap:wrap;max-width:70vw}
+
+#ui:has(.viewfinder) #hud,#ui:has(.viewfinder) #act,#ui:has(.viewfinder) #toast{visibility:hidden}
+.viewfinder{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px 10px max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent 65%,#17122b9c)}
+.viewfinder>div{width:min(100%,440px);padding:6px 12px;display:flex;align-items:center;gap:7px;background:#211934ec;color:white}
+.viewfinder .poseChoices{border-radius:20px 20px 0 0;padding-top:12px}
+.viewfinder .photoActions{border-radius:0 0 20px 20px;padding-bottom:14px}
+.viewfinder .btn{background:#54418f;box-shadow:none;min-height:40px;font-size:14px;padding:5px;min-width:0;border:0;border-radius:12px}
+.viewfinder .btn[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.viewfinder .photoActions .go{background:var(--mint);color:var(--ink);flex:2}
+.viewfinder .photoActions .alt{flex:1}
+.viewfinder .lens button{width:38px;font-size:22px}
+.lens input{flex:1;min-width:0;accent-color:var(--sun);touch-action:none}
+.lens output{width:47px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-height:530px){.viewfinder{flex-direction:row;align-items:flex-end;justify-content:center}.viewfinder>div{padding:5px!important;border-radius:10px!important}.viewfinder .lens{max-width:220px}.viewfinder .photoActions{max-width:190px}.viewfinder .btn{font-size:12px}}
+#grove{background:#92edd1;color:#17243c;border-color:#18273a}
+.groveMap{width:100%;max-height:37vh;object-fit:contain;border-radius:18px;background:#162e47}
+.groveTrial{overflow-y:auto}
+.snowPrints,.lightGrid{display:grid;gap:4px;background:#152344;padding:10px;border-radius:18px}
+.snowPrints{grid-template-columns:repeat(6,1fr);touch-action:none}
+.snowPrints .btn,.lightGrid>*{display:grid;place-items:center;height:clamp(34px,7vh,62px);min-height:0;border:0;border-radius:9px;box-shadow:none;padding:0;font-size:23px}
+.snowPrints .btn{background:#e2f5ff;touch-action:none;color:transparent;font-size:0}
+.snowPrints .btn:disabled{background:#507095;color:white;opacity:1;font-size:20px}
+.lightGrid{grid-template-columns:repeat(5,1fr)}
+.lightGrid span{background:#233554}
+.lightGrid .lit{background:#ffdf81;box-shadow:inset 0 0 0 3px #fff8bd}
+.lightGrid button{background:#8de7ed}
+.orbTrack{position:relative;height:52px;margin:14px 20px;border-radius:28px;background:linear-gradient(90deg,#161737 66%,#38ab84 66% 92%,#171733 92%)}
+.orbTrack span{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:44px;color:#fff9b1;text-shadow:0 0 12px #ff9c38}
+.cabinView{width:100%;max-height:25vh;object-fit:contain;border-radius:14px;background:#35223e;flex:none}
+.cabinRow{display:flex;gap:8px}.cabinRow .btn{padding-inline:4px;font-size:15px}
+.groveTrial>*{flex-shrink:0}
+
+.duneMap{background:#eebd7f}
+.duneDial{width:min(62vw,30vh,260px);align-self:center;margin:0 auto}
+.dampSand{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:10px;border-radius:18px;background:#b9764c}
+.dampSand .btn{display:grid;place-items:center;height:clamp(38px,8vh,60px);min-height:0;padding:0;border:0;border-radius:11px;box-shadow:none;background:#f3cf94;color:#fff3d6;font-size:22px}
+.dampSand .btn:disabled{opacity:1}
+.tentRopes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tentRopes .btn{font-size:38px;min-height:76px;background:#7a4a5a;transition:transform .12s}
+.tentRopes .lit{background:#fff0b8;transform:scale(1.05)}
+.duneJob{white-space:pre-line;font-size:15px;line-height:1.3}
+#duneDen{max-height:34vh}
+.duneSoup{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.duneSoup .btn{white-space:pre-line;font-size:16px;line-height:1.5;min-height:84px;padding:8px 4px}
+.patience{height:16px;margin:6px 4px 14px;border-radius:9px;background:#161737;overflow:hidden}
+.patience i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e09a4a,#ffd358)}
+.duneMemo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.duneMemo .btn{margin:0;min-width:0;font-size:15px;padding:10px 8px;white-space:normal}
+.duneMemo .btn:disabled{opacity:.4}
+#duneSky{max-height:46vh;object-fit:contain;touch-action:manipulation}
+
+.seaPipes{display:grid;grid-template-columns:repeat(4,1fr);width:min(76vw,40vh,320px);align-self:center;gap:4px}
+.seaPipes .btn{margin:0;min-width:0;min-height:0;padding:0;aspect-ratio:1;overflow:hidden}
+.seaPipes canvas,.seaPatch canvas{display:block;width:100%;height:100%}
+.seaPatch{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seaPatch .btn{margin:0;min-width:0;padding:4px;aspect-ratio:1}
+.seaPipes .heapCell{font-size:clamp(22px,7vw,34px);line-height:1}
+.duneMemo .nightCell{min-height:56px;font-size:14px}
+.runExit{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:auto;min-width:0;min-height:0;margin:0;padding:8px 13px;font-size:17px}
+.farewell{background:#15122aee;text-align:center;padding:26px 22px}
+.farewell .lead{font-size:19px;margin:0 0 14px}
